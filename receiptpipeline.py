@@ -143,10 +143,14 @@ async def process_receipts_background(request: UploadRequest, supabase):
     
     logging.info(f"--- Started processing batch: {request.batch_id} | Total Images: {len(request.img_urls)} ---")
     
-    # Stage 1: Group
-    logging.info("Executing Stage 1: Grouping images...")
-    groups = await group_images_stage1(client, request.img_urls)
-    logging.info(f"Stage 1 Complete: Found {len(groups)} logical receipt(s).")
+    groups = [g for g in (request.groups or []) if g]
+    if groups:
+        logging.info(f"Using {len(groups)} user-defined group(s); skipping Stage 1.")
+    else:
+        # Stage 1: Group
+        logging.info("Executing Stage 1: Grouping images...")
+        groups = await group_images_stage1(client, request.img_urls)
+        logging.info(f"Stage 1 Complete: Found {len(groups)} logical receipt(s).")
     
     # Process all groups concurrently
     tasks = [

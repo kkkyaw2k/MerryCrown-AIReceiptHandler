@@ -18,6 +18,8 @@ class UploadRequest(BaseModel):
     customer_id: int
     batch_id: Optional[str] = None
     img_urls: List[str]
+    # Optional user-made grouping: each inner list is one receipt, stage 1 (AI grouping) is skipped.
+    groups: Optional[List[List[str]]] = None
 
 class DraftReceiptCreate(BaseModel):
     store_name: Optional[str] = None
